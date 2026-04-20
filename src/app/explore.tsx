@@ -1,23 +1,22 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import React from 'react';
+import { openBrowserAsync } from 'expo-web-browser';
 import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ExternalLink } from '@/components/external-link';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
+const INFO_ROWS = [
+  { label: 'Model', value: 'EfficientNet-v2-S (quantized)' },
+  { label: 'Backend', value: 'ExecuTorch via XNNPACK / Core ML' },
+  { label: 'Classes', value: '1,000 ImageNet labels' },
+  { label: 'Model size', value: '~10 MB (downloaded on first launch)' },
+  { label: 'Internet required', value: 'First launch only' },
+];
+
+export default function AboutScreen() {
+  const insets = useSafeAreaInsets();
   const theme = useTheme();
 
   const contentPlatformStyle = Platform.select({
@@ -25,7 +24,7 @@ export default function TabTwoScreen() {
       paddingTop: insets.top,
       paddingLeft: insets.left,
       paddingRight: insets.right,
-      paddingBottom: insets.bottom,
+      paddingBottom: insets.bottom + BottomTabInset + Spacing.three,
     },
     web: {
       paddingTop: Spacing.six,
@@ -36,100 +35,67 @@ export default function TabTwoScreen() {
   return (
     <ScrollView
       style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
+      contentInset={{
+        ...insets,
+        bottom: insets.bottom + BottomTabInset + Spacing.three,
+      }}
       contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
       <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
+        {/* Hero */}
+        <ThemedView style={styles.hero}>
+          <ThemedText type="title" style={styles.emoji}>
+            🌭
           </ThemedText>
-
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
+          <ThemedText type="subtitle">Not Hot Dog</ThemedText>
+          <ThemedText themeColor="textSecondary" style={styles.tagline}>
+            As seen on Silicon Valley.{'\n'}Powered by on-device AI.
+          </ThemedText>
         </ThemedView>
 
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+        {/* Privacy callout */}
+        <ThemedView type="backgroundElement" style={styles.privacyCard}>
+          <ThemedText type="smallBold">🔒 100% On-Device</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary" style={{ marginTop: Spacing.one }}>
+            Your photos never leave your device. No API keys. No servers. No cloud.
+            Classification happens entirely on your phone using ExecuTorch.
+          </ThemedText>
+        </ThemedView>
 
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
+        {/* Model info table */}
+        <ThemedView style={styles.section}>
+          <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionLabel}>
+            MODEL INFO
+          </ThemedText>
+          {INFO_ROWS.map((row, i) => (
+            <ThemedView
+              key={row.label}
+              type={i % 2 === 0 ? 'backgroundElement' : undefined}
+              style={styles.infoRow}>
+              <ThemedText type="small" themeColor="textSecondary">
+                {row.label}
               </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
+              <ThemedText type="smallBold" style={styles.infoValue}>
+                {row.value}
+              </ThemedText>
             </ThemedView>
-          </Collapsible>
-
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
+          ))}
         </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
+
+        {/* Silicon Valley link */}
+        <Pressable
+          style={({ pressed }) => [styles.clipButton, pressed && styles.clipButtonPressed]}
+          onPress={() =>
+            openBrowserAsync('https://www.youtube.com/watch?v=ACmydtFDTGs')
+          }>
+          <ThemedText type="link">Watch the Silicon Valley clip ↗</ThemedText>
+        </Pressable>
       </ThemedView>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
+  scrollView: { flex: 1 },
   contentContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -137,45 +103,52 @@ const styles = StyleSheet.create({
   container: {
     maxWidth: MaxContentWidth,
     flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
     paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+    gap: Spacing.four,
+    paddingTop: Spacing.five,
   },
-  centerText: {
+  hero: {
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingBottom: Spacing.two,
+  },
+  emoji: {
+    fontSize: 64,
+    lineHeight: 72,
+  },
+  tagline: {
     textAlign: 'center',
+    lineHeight: 22,
   },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
+  privacyCard: {
     borderRadius: Spacing.three,
-    marginTop: Spacing.two,
+    padding: Spacing.three,
   },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
+  section: {
+    gap: Spacing.one,
+  },
+  sectionLabel: {
+    letterSpacing: 1,
+    marginBottom: Spacing.one,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
+    borderRadius: Spacing.one,
+  },
+  infoValue: {
+    textAlign: 'right',
+    flex: 1,
+    marginLeft: Spacing.three,
+  },
+  clipButton: {
+    alignItems: 'center',
+    paddingVertical: Spacing.two,
+  },
+  clipButtonPressed: {
+    opacity: 0.6,
   },
 });
